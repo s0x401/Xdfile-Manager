@@ -117,7 +117,7 @@ func (m *xdfileModel) handleGlobalKey(msg tea.KeyMsg) (tea.Cmd, bool) {
 	case "f5":
 		return m.executeAction(xdfileActionCopy), true
 	case "f6":
-		return m.executeAction(xdfileActionMove), true
+		return m.executeAction(xdfileActionNewFile), true
 	case "f7":
 		return m.executeAction(xdfileActionMkdir), true
 	case "f8":

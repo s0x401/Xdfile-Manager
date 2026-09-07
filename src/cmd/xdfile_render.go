@@ -180,7 +180,7 @@ func (m *xdfileModel) renderFooter() string {
 		{Action: xdfileActionPreview, Key: "F3", Label: previewLabel},
 		{Action: xdfileActionRename, Key: "F4", Label: "Rename"},
 		{Action: xdfileActionCopy, Key: "F5", Label: "Copy"},
-		{Action: xdfileActionMove, Key: "F6", Label: "Move"},
+		{Action: xdfileActionNewFile, Key: "F6", Label: "New File"},
 		{Action: xdfileActionMkdir, Key: "F7", Label: "Mkdir"},
 		{Action: xdfileActionDelete, Key: "F8", Label: "Delete"},
 		{Action: xdfileActionHidden, Key: "F9", Label: "Hidden"},

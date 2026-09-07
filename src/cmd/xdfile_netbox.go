@@ -724,6 +724,23 @@ func xdfileNetBoxMakeDir(target string) error {
 	return err
 }
 
+func xdfileNetBoxCreateFile(target string) error {
+	remote, connection, err := xdfileNetBoxPathConnection(target)
+	if err != nil {
+		return err
+	}
+	_, err = connection.runSSHScript(
+		"target=" + xdfilePOSIXShellQuote(remote.Path) + "\n" +
+			`if [ -e "$target" ]; then printf '%s\n' "target already exists: $target" >&2; exit 1; fi` + "\n" +
+			`: > "$target"`,
+	)
+	if err == nil {
+		xdfileInvalidateNetBoxParentEntryCache(target)
+		xdfileInvalidateNetBoxEntryCache(target)
+	}
+	return err
+}
+
 func xdfileNetBoxRenamePath(source string, target string) error {
 	sourceRemote, sourceConnection, err := xdfileNetBoxPathConnection(source)
 	if err != nil {

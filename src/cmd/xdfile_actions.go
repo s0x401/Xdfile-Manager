@@ -79,6 +79,15 @@ func (m *xdfileModel) executeAction(action xdfileAction) tea.Cmd {
 		return m.openTransferConfirm(xdfileActionCopy)
 	case xdfileActionMove:
 		return m.openTransferConfirm(xdfileActionMove)
+	case xdfileActionNewFile:
+		m.openInputModal(
+			xdfileActionModalNewFile,
+			"Create File",
+			"Create a new empty file in the active panel.",
+			m.activePanel,
+			"",
+			"",
+		)
 	case xdfileActionMkdir:
 		m.openInputModal(
 			xdfileActionModalMkdir,

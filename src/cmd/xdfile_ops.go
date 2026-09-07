@@ -1091,6 +1091,17 @@ func xdfileMkdirPath(path string) error {
 	return os.MkdirAll(path, 0o755)
 }
 
+func xdfileCreateFilePath(path string) error {
+	if xdfileIsNetBoxPath(path) {
+		return xdfileNetBoxCreateFile(path)
+	}
+	file, err := os.OpenFile(filepath.Clean(path), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	return file.Close()
+}
+
 func xdfileUniqueCopyTarget(targetPath string) (string, error) {
 	targetPath = filepath.Clean(targetPath)
 	if _, err := os.Stat(targetPath); errors.Is(err, os.ErrNotExist) {

@@ -12,7 +12,7 @@ const xdfileTerminalLineLimit = 1200
 
 func (m *xdfileModel) applyModal() tea.Cmd {
 	switch m.modal.Action {
-	case xdfileActionModalRename, xdfileActionModalMkdir, xdfileActionCopy, xdfileActionMove, xdfileActionDelete:
+	case xdfileActionModalRename, xdfileActionModalNewFile, xdfileActionModalMkdir, xdfileActionCopy, xdfileActionMove, xdfileActionDelete:
 		if m.backgroundTaskBusy && !m.fileOperationActive() {
 			m.setStatus("Wait for the current background task to finish")
 			return nil
@@ -41,6 +41,28 @@ func (m *xdfileModel) applyModal() tea.Cmd {
 		return m.startFileOperation(xdfileFileOperation{
 			Kind:       xdfileFileOperationRename,
 			SourcePath: sourcePath,
+			TargetPath: dst,
+			PanelIndex: panelIndex,
+		})
+	case xdfileActionModalNewFile:
+		panelIndex := m.modal.PanelIndex
+		if !m.validPanelIndex(panelIndex) {
+			m.setStatus("Invalid panel")
+			return nil
+		}
+		name := strings.TrimSpace(m.modal.Input.Value())
+		if name == "" {
+			m.setStatus("File name cannot be empty")
+			return nil
+		}
+		if strings.ContainsAny(name, `/\\`) {
+			m.setStatus("File name only accepts a single name")
+			return nil
+		}
+		dst := xdfileJoinPath(m.panels[panelIndex].Cwd, name)
+		m.closeModal()
+		return m.startFileOperation(xdfileFileOperation{
+			Kind:       xdfileFileOperationCreateFile,
 			TargetPath: dst,
 			PanelIndex: panelIndex,
 		})

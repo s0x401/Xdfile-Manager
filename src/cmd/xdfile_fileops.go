@@ -14,11 +14,12 @@ import (
 type xdfileFileOperationKind string
 
 const (
-	xdfileFileOperationCopy   xdfileFileOperationKind = "copy"
-	xdfileFileOperationMove   xdfileFileOperationKind = "move"
-	xdfileFileOperationDelete xdfileFileOperationKind = "delete"
-	xdfileFileOperationRename xdfileFileOperationKind = "rename"
-	xdfileFileOperationMkdir  xdfileFileOperationKind = "mkdir"
+	xdfileFileOperationCopy       xdfileFileOperationKind = "copy"
+	xdfileFileOperationMove       xdfileFileOperationKind = "move"
+	xdfileFileOperationDelete     xdfileFileOperationKind = "delete"
+	xdfileFileOperationRename     xdfileFileOperationKind = "rename"
+	xdfileFileOperationCreateFile xdfileFileOperationKind = "create_file"
+	xdfileFileOperationMkdir      xdfileFileOperationKind = "mkdir"
 )
 
 type xdfileFileOperation struct {
@@ -139,6 +140,11 @@ func xdfileRunFileOperation(
 		}
 	case xdfileFileOperationRename:
 		msg.Err = xdfileRenamePath(op.SourcePath, op.TargetPath)
+		if msg.Err == nil {
+			msg.Count = 1
+		}
+	case xdfileFileOperationCreateFile:
+		msg.Err = xdfileCreateFilePath(op.TargetPath)
 		if msg.Err == nil {
 			msg.Count = 1
 		}
@@ -354,7 +360,7 @@ func (m *xdfileModel) fileOperationProgressStatus() string {
 
 func (m *xdfileModel) reloadAfterFileOperation(op xdfileFileOperation) {
 	switch op.Kind {
-	case xdfileFileOperationRename, xdfileFileOperationMkdir:
+	case xdfileFileOperationRename, xdfileFileOperationCreateFile, xdfileFileOperationMkdir:
 		if m.validPanelIndex(op.PanelIndex) {
 			if err := m.reloadPanel(op.PanelIndex); err != nil {
 				m.setStatusErr(err)
@@ -408,6 +414,8 @@ func (op xdfileFileOperation) runningStatus() string {
 		return fmt.Sprintf("Deleting %s", xdfileFileOperationBase(op.SourcePath))
 	case xdfileFileOperationRename:
 		return fmt.Sprintf("Renaming %s", xdfileFileOperationBase(op.SourcePath))
+	case xdfileFileOperationCreateFile:
+		return fmt.Sprintf("Creating file %s", xdfileFileOperationBase(op.TargetPath))
 	case xdfileFileOperationMkdir:
 		return fmt.Sprintf("Creating %s", xdfileFileOperationBase(op.TargetPath))
 	default:
@@ -435,6 +443,8 @@ func (op xdfileFileOperation) doneStatus(count int) string {
 		return fmt.Sprintf("Deleted %s (Ctrl+Z to undo)", label)
 	case xdfileFileOperationRename:
 		return fmt.Sprintf("Renamed to %s", filepath.Base(op.TargetPath))
+	case xdfileFileOperationCreateFile:
+		return fmt.Sprintf("Created %s", op.TargetPath)
 	case xdfileFileOperationMkdir:
 		return fmt.Sprintf("Created %s", op.TargetPath)
 	default:
@@ -496,6 +506,8 @@ func (op xdfileFileOperation) queueLabel() string {
 		return "delete"
 	case xdfileFileOperationRename:
 		return "rename"
+	case xdfileFileOperationCreateFile:
+		return "create file"
 	case xdfileFileOperationMkdir:
 		return "mkdir"
 	default:

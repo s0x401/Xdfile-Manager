@@ -737,7 +737,7 @@ func xdfileHelpText() string {
 		"Ctrl+B inside preview toggles binary view for files",
 		"F4  rename the selected item",
 		"F5  copy to the other panel",
-		"F6  move to the other panel",
+		"F6  create a new empty file",
 		"F7  create a directory",
 		"F8  delete the selected item",
 		"Ctrl+Z undo the most recent delete in this session",
