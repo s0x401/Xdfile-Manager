@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	CurrentVersion = "v1.1.0"
-	DisplayVersion = "1.1"
+	CurrentVersion = "v1.3.1"
+	DisplayVersion = "1.3.1"
 	// Allowing pre-releases with non production version
 	// Set this to "" for production releases
 	PreReleaseSuffix = ""
