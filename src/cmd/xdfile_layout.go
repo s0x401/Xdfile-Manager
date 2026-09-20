@@ -379,6 +379,8 @@ func (m *xdfileModel) resetSetup() tea.Cmd {
 	m.commandInsertIndex = 0
 	m.commandEditPath = nil
 	m.commandEditIndex = 0
+	m.commandDeletePath = nil
+	m.commandDeleteIndex = 0
 	m.quickView.Open = false
 	m.quickView.Path = ""
 	m.quickView.Binary = false

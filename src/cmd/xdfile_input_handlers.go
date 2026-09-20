@@ -387,7 +387,7 @@ func (m *xdfileModel) handleMenuKey(msg tea.KeyMsg) (tea.Cmd, bool) {
 			return m.beginEditCommandMenuItem(), true
 		}
 		if msg.Type == tea.KeyDelete || msg.String() == "delete" || msg.String() == "del" {
-			return m.deleteSelectedCommandMenuItem(), true
+			return m.confirmDeleteSelectedCommandMenuItem(), true
 		}
 		if index, matched := m.commandMenuIndexForHotkey(msg.String()); matched {
 			m.menuCursor = index

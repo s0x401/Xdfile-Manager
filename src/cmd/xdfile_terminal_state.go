@@ -156,6 +156,8 @@ func (m *xdfileModel) applyModal() tea.Cmd {
 		return m.updateCommandMenuItem(item)
 	case xdfileActionCommandPrompt:
 		return m.applyCommandMenuPrompt()
+	case xdfileActionDeleteCommandMenuItem:
+		return m.deleteSelectedCommandMenuItemFromModal()
 	case xdfileActionNetBoxSave:
 		return m.saveNetBoxConnectionFromModal()
 	case xdfileActionNetBoxDelete:

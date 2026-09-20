@@ -326,6 +326,8 @@ type xdfileModel struct {
 	commandInsertIndex     int
 	commandEditPath        []int
 	commandEditIndex       int
+	commandDeletePath      []int
+	commandDeleteIndex     int
 	commandPromptHistory   map[string]string
 	pendingCommandMenu     *xdfilePendingCommandMenu
 	commandMenuTempFiles   []string

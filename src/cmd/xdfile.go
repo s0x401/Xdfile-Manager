@@ -80,6 +80,7 @@ const (
 	xdfileActionInsertMenu             xdfileAction = "insert_menu"
 	xdfileActionEditCommand            xdfileAction = "edit_command"
 	xdfileActionEditMenu               xdfileAction = "edit_menu"
+	xdfileActionDeleteCommandMenuItem  xdfileAction = "delete_command_menu_item"
 	xdfileActionCommandPrompt          xdfileAction = "command_prompt"
 	xdfileActionNetBoxNew              xdfileAction = "netbox_new"
 	xdfileActionNetBoxSave             xdfileAction = "netbox_save"

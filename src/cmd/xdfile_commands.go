@@ -431,7 +431,7 @@ func (m *xdfileModel) updateCommandMenuItem(item xdfileCommandItem) tea.Cmd {
 	return nil
 }
 
-func (m *xdfileModel) deleteSelectedCommandMenuItem() tea.Cmd {
+func (m *xdfileModel) confirmDeleteSelectedCommandMenuItem() tea.Cmd {
 	index, ok := m.selectedCommandMenuIndex()
 	if !ok {
 		return nil
@@ -439,6 +439,36 @@ func (m *xdfileModel) deleteSelectedCommandMenuItem() tea.Cmd {
 
 	items := m.commandItemsPtrAtPath(m.commandMenuPath)
 	if items == nil || index < 0 || index >= len(*items) {
+		return nil
+	}
+
+	label := (*items)[index].Label
+	m.commandDeletePath = xdfileCloneCommandPath(m.commandMenuPath)
+	m.commandDeleteIndex = index
+	m.modal = xdfileModal{
+		Kind:        xdfileModalConfirm,
+		Title:       "Delete User Menu Item",
+		Description: fmt.Sprintf("Are you sure you want to delete %q?", label),
+		Action:      xdfileActionDeleteCommandMenuItem,
+		Input:       m.modalInputModel(),
+	}
+	m.setStatus("Press Enter to delete or Esc to cancel")
+	return nil
+}
+
+func (m *xdfileModel) commandDeleteTarget() (*[]xdfileCommandItem, int, bool) {
+	items := m.commandItemsPtrAtPath(m.commandDeletePath)
+	if items == nil || m.commandDeleteIndex < 0 || m.commandDeleteIndex >= len(*items) {
+		return nil, 0, false
+	}
+	return items, m.commandDeleteIndex, true
+}
+
+func (m *xdfileModel) deleteSelectedCommandMenuItemFromModal() tea.Cmd {
+	items, index, ok := m.commandDeleteTarget()
+	if !ok {
+		m.closeModal()
+		m.setStatus("The target user menu item no longer exists")
 		return nil
 	}
 
@@ -454,6 +484,7 @@ func (m *xdfileModel) deleteSelectedCommandMenuItem() tea.Cmd {
 	} else {
 		m.menuCursor = min(index, len(*items)-1)
 	}
+	m.closeModal()
 	m.setStatus("Deleted menu item %s", label)
 	return nil
 }
