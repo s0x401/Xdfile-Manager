@@ -46,7 +46,16 @@ func (p *Program) initInput() (err error) {
 			return fmt.Errorf("error getting console mode: %w", err)
 		}
 
-		if err := windows.SetConsoleMode(windows.Handle(p.ttyOutput.Fd()), mode|windows.ENABLE_VIRTUAL_TERMINAL_PROCESSING); err != nil {
+		outputMode := mode | windows.ENABLE_VIRTUAL_TERMINAL_PROCESSING
+		if p.startupOptions&withAltScreen != 0 {
+			// The Windows console and our grapheme-width calculation can disagree
+			// for complex scripts. A supposedly bounded frame can then wrap and
+			// scroll the entire screen, leaving unchanged rows corrupted. Full-screen
+			// frames already contain explicit line breaks; never let the host wrap
+			// them implicitly. restoreInput restores the original output mode.
+			outputMode &^= windows.ENABLE_WRAP_AT_EOL_OUTPUT
+		}
+		if err := windows.SetConsoleMode(windows.Handle(p.ttyOutput.Fd()), outputMode); err != nil {
 			return fmt.Errorf("error setting console mode: %w", err)
 		}
 	}
